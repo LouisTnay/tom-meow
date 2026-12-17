@@ -1,0 +1,12 @@
+# ESPHome build output and secrets
+/.esphome/
+/secrets.yaml
+
+# Python virtual environment (see CLAUDE.md, "Flashing from a fresh clone")
+/.venv/
+
+# Kept on the author's PC only
+/logs/
+/training/training-data/
+/training/training-data-16k/
+/training/training-data-16k.zip

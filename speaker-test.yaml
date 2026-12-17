@@ -1,0 +1,80 @@
+# Speaker test: plays meow.wav every 3 s. No mic or wake word needed.
+# ESP32-S3-DevKitC-1 (N16R8) + MAX98357A
+#
+# Wiring (same pins as tom-meow.yaml):
+#   MAX98357A VIN -> 5V   GND -> GND   (SD and GAIN unconnected)
+#             DIN -> GPIO7   BCLK -> GPIO15   LRC -> GPIO16
+#
+# Run from this folder with meow.wav next to it:
+#   esphome run speaker-test.yaml
+
+esphome:
+  name: meow-speaker-test
+
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: esp32s3
+  flash_size: 16MB
+  cpu_frequency: 240MHz
+  framework:
+    type: esp-idf
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+logger:
+  hardware_uart: UART0
+
+i2s_audio:
+  - id: i2s_spk_bus
+    i2s_lrclk_pin: GPIO16  # MAX98357A LRC
+    i2s_bclk_pin: GPIO15   # MAX98357A BCLK
+
+speaker:
+  - platform: i2s_audio
+    id: spk
+    i2s_audio_id: i2s_spk_bus
+    dac_type: external
+    i2s_dout_pin: GPIO7    # MAX98357A DIN
+    channel: mono
+    sample_rate: 16000
+    bits_per_sample: 16bit
+
+audio_file:
+  - id: meow_sound
+    file: meow.wav
+
+media_source:
+  - platform: audio_file
+    id: meow_source
+
+media_player:
+  - platform: speaker_source
+    id: meow_player
+    name: Meow
+    volume_initial: 1.0    # full volume; lower if you get brownout resets
+    announcement_pipeline:
+      speaker: spk
+      format: WAV
+      num_channels: 1
+      sample_rate: 16000
+      sources:
+        - meow_source
+
+interval:
+  - interval: 3s
+    then:
+      - logger.log:
+          level: INFO
+          format: "Meow #%u"
+          args: [id(meow_count)++]
+      - media_player.play_media:
+          id: meow_player
+          media_url: "audio-file://meow_sound"
+          announcement: true
+
+globals:
+  - id: meow_count
+    type: uint32_t
+    initial_value: "1"
