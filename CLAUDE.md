@@ -21,6 +21,7 @@ The usual request is "flash this to my ESP32". Do it in this order:
    - Run ESPHome as `<venv python> -m esphome ...`. `.venv/` is git-ignored.
 3. **Validate:** `<venv python> -m esphome config tom-meow.yaml`. This takes a few seconds.
 4. **Find the serial port.** Use the board's **UART/COM** USB port, not the native-USB one (see Toolchain).
+   - If the board is powered from an external 5V supply on its 5V pin (see Hardware → Power), have the person disconnect that wire before plugging in USB.
    - Windows: `[System.IO.Ports.SerialPort]::GetPortNames()` in PowerShell, or Device Manager (CP210x/CH34x = UART).
    - macOS: `/dev/cu.usbserial-*`, `/dev/cu.SLAB_USBtoUART` or `/dev/cu.wchusbserial*`.
    - Linux: `/dev/ttyUSB0`; the user may need to be in the `dialout` group.
@@ -45,9 +46,18 @@ The usual request is "flash this to my ESP32". Do it in this order:
 | Amp LRCLK | 16 | MAX98357A LRC |
 | Meow LED(s) | 17 | HIGH while the meow plays (`output: meow_led`), added 2026-12-17 |
 
-Power and the remaining pins:
-- **INMP441:** VDD → 3V3 (never 5 V); GND → GND; L/R → GND, which is why the config has `channel: left`.
-- **MAX98357A:** VIN → 5V; GND → GND; SD and GAIN left unconnected.
+Power (external 5 V supply since 2026-12-17; before that, everything ran from USB):
+- **Supply 5V** → the board's **5V** pin, which powers the ESP32; the board's own regulator makes 3V3. It also goes **directly** to the MAX98357A's VIN, not through the board.
+- **All grounds joined:** supply, board, amp, mic.
+- **Never connect USB and the supply's 5V to the board at the same time.**
+  - Espressif's ESP32-S3-DevKitC-1 guide calls USB, the 5V pin and the 3V3 pin "mutually exclusive" power inputs.
+  - To flash or read logs, disconnect the supply → board 5V wire first, keeping GND connected. The amp can stay on the supply. Then plug in USB.
+  - Unplug USB before reconnecting the wire. A jumper or switch on that wire makes this easy.
+- **Supply size:** at least 1 A, preferably 2 A. The amp's current peaks during the meow are the main load.
+
+Remaining pins:
+- **INMP441:** VDD → the board's 3V3 pin (never 5 V); GND → GND; L/R → GND, which is why the config has `channel: left`.
+- **MAX98357A:** VIN → supply 5V; GND → GND; SD and GAIN left unconnected.
 - **LEDs on GPIO17** (optional; the firmware is the same either way):
   - Red/orange/yellow/yellow-green (Vf ≈ 2 V): straight off the pin, GPIO17 → 220 Ω → LED → GND, one resistor per LED, max 2 LEDs (~6 mA each).
   - White/blue/true green (Vf ≈ 3–3.3 V) is too close to 3.3 V to drive directly. Use an NPN low-side switch:

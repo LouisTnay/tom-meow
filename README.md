@@ -26,8 +26,19 @@ no Home Assistant and no cloud.
 | LED(s), optional | 17 | see below |
 
 Power:
-- **INMP441:** VDD → **3V3** (never 5 V), GND → GND, L/R → GND
+- **INMP441:** VDD → the board's **3V3** pin (never 5 V), GND → GND, L/R → GND
 - **MAX98357A:** VIN → **5V**, GND → GND, SD and GAIN unconnected
+
+You can power everything from the USB cable, using the board's 5V pin for the amp. Or use an external 5 V supply (at least 1 A, 2 A is comfortable), which is how this one is built:
+
+- Supply 5V → the board's **5V** pin, and directly → the amp's VIN
+- The mic still takes 3V3 from the board
+- Join all the grounds (supply, board, amp, mic)
+
+⚠️ **Don't connect USB and the external supply's 5V to the board at the same time.**
+- Espressif's board guide calls USB, the 5V pin and the 3V3 pin "mutually exclusive" power inputs.
+- To flash or read logs, disconnect the supply → board 5V wire first, keeping GND connected, then plug in USB.
+- Unplug USB before reconnecting the wire.
 
 ### LEDs (optional)
 
