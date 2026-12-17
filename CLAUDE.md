@@ -43,10 +43,18 @@ The usual request is "flash this to my ESP32". Do it in this order:
 | Amp data out | 7 | MAX98357A DIN |
 | Amp BCLK | 15 | MAX98357A BCLK |
 | Amp LRCLK | 16 | MAX98357A LRC |
+| Meow LED(s) | 17 | HIGH while the meow plays (`output: meow_led`), added 2026-12-17 |
 
 Power and the remaining pins:
 - **INMP441:** VDD → 3V3 (never 5 V); GND → GND; L/R → GND, which is why the config has `channel: left`.
 - **MAX98357A:** VIN → 5V; GND → GND; SD and GAIN left unconnected.
+- **LEDs on GPIO17** (optional; the firmware is the same either way):
+  - Red/orange/yellow/yellow-green (Vf ≈ 2 V): straight off the pin, GPIO17 → 220 Ω → LED → GND, one resistor per LED, max 2 LEDs (~6 mA each).
+  - White/blue/true green (Vf ≈ 3–3.3 V) is too close to 3.3 V to drive directly. Use an NPN low-side switch:
+    - GPIO17 → 1 kΩ → base; emitter → GND.
+    - Each LED gets its own resistor: 5V → 150 Ω → LED → collector.
+  - A mix of colours goes through the transistor too, each LED with the resistor for its own colour.
+  - LEDs can't go in series: two white need ~6.2 V.
 
 Pins to avoid:
 - 19/20: native USB

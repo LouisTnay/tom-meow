@@ -11,6 +11,7 @@ no Home Assistant and no cloud.
 - **INMP441** I2S microphone
 - **MAX98357A** I2S amplifier + a small 4–8 Ω speaker
 - A USB cable for the board's **UART/COM** port (the DevKitC has two USB ports; use that one)
+- Optional: 1–2 LEDs that light while it meows (see [LEDs](#leds-optional))
 
 ## Wiring
 
@@ -22,10 +23,32 @@ no Home Assistant and no cloud.
 | Amp data | 7 | MAX98357A DIN |
 | Amp BCLK | 15 | MAX98357A BCLK |
 | Amp LRCLK | 16 | MAX98357A LRC |
+| LED(s), optional | 17 | see below |
 
 Power:
 - **INMP441:** VDD → **3V3** (never 5 V), GND → GND, L/R → GND
 - **MAX98357A:** VIN → **5V**, GND → GND, SD and GAIN unconnected
+
+### LEDs (optional)
+
+GPIO17 goes HIGH while the meow plays. How to wire it depends on the LED colour:
+
+- **Red, orange, yellow** (need ~2 V): straight off the pin. Use up to two LEDs, each wired GPIO17 → **220 Ω** → LED long leg (+), short leg (−) → GND.
+- **White, blue, true green** (need ~3–3.3 V, too close to the pin's 3.3 V): drive them from 5V through a small NPN transistor (2N2222, S8050 or BC547).
+
+  | From | Through | To |
+  |---|---|---|
+  | 5V | 150 Ω | LED 1 long leg (+) |
+  | 5V | 150 Ω | LED 2 long leg (+) |
+  | LED 1 and LED 2 short legs (−) | | transistor collector (C) |
+  | GPIO17 | 1 kΩ | transistor base (B) |
+  | transistor emitter (E) | | GND |
+
+  Give each LED its own resistor. Check your transistor's leg order (E-B-C or C-B-E depends on the model).
+
+To keep the LEDs lit through the 1.5 s cooldown after the meow, move the
+`output.turn_off: meow_led` line in [`tom-meow.yaml`](tom-meow.yaml) below
+`delay: 1500ms`.
 
 ## Flash it with Claude Code
 

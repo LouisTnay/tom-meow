@@ -6,6 +6,9 @@
 #             WS  -> GPIO4   SCK -> GPIO5   SD -> GPIO6
 #   MAX98357A VIN -> 5V    GND -> GND   (SD and GAIN unconnected)
 #             DIN -> GPIO7   BCLK -> GPIO15   LRC -> GPIO16
+#   LED       GPIO17 goes HIGH while it meows (just below GPIO16).
+#             Red/yellow: GPIO17 -> 220 ohm -> LED -> GND, per LED (max 2).
+#             White/blue: drive them from 5V through an NPN transistor (see README).
 #
 # Pins avoided: 19/20 (native USB), 33-37 (octal PSRAM), 43/44 (UART0),
 # 0/3/45/46 (strapping), 48 (RGB LED on some DevKitC revisions).
@@ -75,6 +78,11 @@ speaker:
     sample_rate: 16000
     bits_per_sample: 16bit
 
+output:
+  - platform: gpio
+    id: meow_led
+    pin: GPIO17            # HIGH = LED(s) on, only while the meow plays
+
 audio_file:
   - id: meow_sound
     file: meow.wav         # 16 kHz, mono, 16-bit. Swap in a real cat.
@@ -110,6 +118,7 @@ micro_wake_word:
       id: tom_model
       probability_cutoff: 85%   # raise if it meows at tom yam; lower if it ignores "Tom"
   on_wake_word_detected:
+    - output.turn_on: meow_led
     - logger.log:
         level: INFO
         format: "Heard %s -> meow"
@@ -129,5 +138,6 @@ micro_wake_word:
           not:
             media_player.is_announcing: meow_player
         timeout: 5s
+    - output.turn_off: meow_led   # move below the delay to keep it lit through the cooldown
     - delay: 1500ms
     - micro_wake_word.start:
