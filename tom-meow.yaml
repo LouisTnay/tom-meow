@@ -116,7 +116,7 @@ micro_wake_word:
     # (Bring-up used the stock model:  - model: hey_jarvis)
     - model: tom.json
       id: tom_model
-      probability_cutoff: 85%   # raise if it meows at tom yam; lower if it ignores "Tom"
+      probability_cutoff: 70%   # model v2: lowest with no near-miss meows in the PC test. Raise (80%) if it meows at TV/chatter; lower (65%) if it ignores someone
   on_wake_word_detected:
     - output.turn_on: meow_led
     - logger.log:

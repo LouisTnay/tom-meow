@@ -101,17 +101,27 @@ All in [`tom-meow.yaml`](tom-meow.yaml); reflash after changing:
 
 | Setting | Default | Change it when |
 |---|---|---|
-| `probability_cutoff` | `85%` | Lower if it ignores "Tom"; raise if it meows at similar words |
+| `probability_cutoff` | `70%` | Lower (65%) if it ignores "Tom"; raise (80%) if it meows at similar words or TV |
 | `gain_factor` | `8` | Raise if it can't hear you from a few metres away |
 | `volume_initial` | `0.8` | Lower if the board resets when it meows (brownout) |
 
 ## Status
 
-The current model ([`models/v1`](models/v1), also at the top level as
-`tom.json` + `tom.tflite`) was trained on synthetic TTS voices only. It doesn't
-recognise **high-pitched voices** well yet. A retrain with real recordings and
-near-miss words ("tomorrow", "tomato", "Tim"…) is prepared in
-[`training/tom_microwakeword_training_v3.ipynb`](training/tom_microwakeword_training_v3.ipynb).
+The current model is **v2** ([`models/v2`](models/v2), also at the top level as
+`tom.json` + `tom.tflite`). It was trained with
+[`training/tom_microwakeword_training_v3.ipynb`](training/tom_microwakeword_training_v3.ipynb)
+on TTS voices plus 108 real recordings, with near-miss words ("tomorrow",
+"tomato", "Tim", "Tam"…) as negatives.
+
+- **Tested on a PC only so far**, not yet on the device.
+- In that test, v2 caught 107/108 of the real recordings (v1: 8/108) and
+  didn't meow at any near-miss word at a 70% cutoff.
+- Voices it never heard in training are its weak spot: at 70% it caught
+  24 of 36 "Tom"s from unseen voices.
+- The PC test couldn't check for false meows from TV or normal conversation.
+
+The first model, [`models/v1`](models/v1), was trained on TTS voices only. It
+didn't recognise high-pitched voices and meowed at "Tim" and "Tam".
 
 ## Retraining
 

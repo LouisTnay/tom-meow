@@ -89,7 +89,8 @@ Top level:
   - It gets embedded in the firmware, so changing it means reflashing.
 
 `models/`:
-- `models/v1/`: `tom.json` + `tom.tflite` of the first model (Piper only, 2026-12-17), the one currently flashed.
+- `models/v1/`: `tom.json` + `tom.tflite` of the first model (Piper only, 2026-12-17). Still on the author's board until v2 is flashed.
+- `models/v2/`: the second model (v3 notebook, 2026-12-17), the same pair as the top-level files.
   - After a retrain, the new pair replaces the top-level `tom.json` + `tom.tflite`. Keep the previous pair here as `models/vN/` so you can roll back.
 
 `sounds/`:
@@ -164,8 +165,15 @@ These are already handled in the YAML; don't undo them.
 3. **Train the "tom" model.** First model done 2026-12-17 with the Colab notebook at https://github.com/pafernanr/custom-microwakeword-training-colab (Piper TTS synthetic samples).
    - Now flashed with `probability_cutoff: 85%`, `gain_factor: 8`.
    - Test results: the cutoff was lowered step by step to 30%. At 30% it meowed at "Tim" and "Tam", but still not at a **high-pitched "Tom"**. The mic and audio path work; the model doesn't generalise to high-pitched voices.
-4. **Next: retrain** the "Tom" model.
-   - Add real recordings of the people who'll say it, especially the high-pitched voice. Recorded and converted 2026-12-17; wired into `training/tom_microwakeword_training_v3.ipynb`, not yet trained on.
+4. **Model v2 trained 2026-12-17** with the v3 notebook: real recordings at 25% of the positives, near-miss negatives, AudioSet fix. It's at the top level and in `models/v2/`, with `probability_cutoff: 70%` in `tom-meow.yaml`, but not flashed or device-tested yet.
+   - Offline test on the PC with `pymicro_wakeword`, which uses the same front end and sliding-window average as ESPHome:
+     - **Real recordings:** v2 107/108 at 85% (but it was trained on ~80% of them); v1 8/108.
+     - **Windows TTS voices (David/Zira/Huihui, unseen):** v1 meowed at almost every near-miss word (Tim, Tam, time, calm, ton: 18/18 each).
+     - **v2 near-misses:** 0/180 false meows at ≥70% cutoff; at 60–65%, only "ton" got through.
+     - **v2 on an unseen-voice "Tom":** peaks of 0.57–0.90, so a cutoff of 70% caught 24/36 and 85% only 1/36.
+     - So for v2, ~70% is the lowest cutoff with no near-miss false meows in this test. The test can't measure false meows from general speech or TV.
+5. **Earlier retrain plan** (done in v2 unless noted):
+   - Add real recordings of the people who'll say it, especially the high-pitched voice. Recorded and converted 2026-12-17; wired into `training/tom_microwakeword_training_v3.ipynb`, trained into v2.
    - Use more Piper speakers, including female and child-like voices.
    - Negative/adversarial phrases: tomorrow, tomato, tom yam, atom, mom, Tim, Tam, Tum, Ton.
    - Output `tom.tflite` + `tom.json` (v2 manifest). The notebook's Cell 12 already renames `stream_state_internal_quant.tflite` to `tom.tflite`.
