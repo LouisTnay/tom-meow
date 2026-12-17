@@ -92,6 +92,11 @@ Top level:
   - Cell 10 gives that set `REAL_SHARE` = 25% of the positive weight (1.5 Piper + 0.5 real, total still 2.0). Skipping 1b/8b falls back to TTS only.
   - The real clips are their own feature set rather than files dropped into `generated_samples`. That way Cell 6b doesn't pitch-shift them (they are already high-pitched), and training draws them by weight instead of by file count.
   - Without the author's recordings, skip 1b and 8b, or zip your own: 16 kHz mono 16-bit WAVs, trimmed to the word.
+  - Cell 7's AudioSet download was fixed on 2026-12-17.
+    - The Hugging Face dataset `agkphysics/AudioSet` moved from `data/bal_train09.tar` (now 404) to Parquet shards: `data/bal_train/NN.parquet`, ~690 MB and 500 clips each.
+    - Each shard's `audio` column is `struct<bytes, path>` holding FLAC, mostly 48 kHz.
+    - With the old link, Cell 7 still printed "Augmentation data ready" but left `audioset_16k` empty, so the clips got music-only background noise.
+    - The v2 notebook (and upstream microWakeWord's notebook) still has the broken link.
 
 ## Toolchain
 
